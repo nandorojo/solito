@@ -88,7 +88,13 @@ export function generateImgAttrs({
   loader,
 }: GenImgAttrsData): GenImgAttrsResult {
   if (unoptimized) {
-    return { src, srcSet: undefined, sizes: undefined }
+    // A root-relative path (e.g. `/logo.png`) lives in the Next.js app's `public` folder,
+    // so prefix it with `nextJsURL`, as the default loader does for optimized images.
+    const resolvedSrc =
+      src.startsWith('/') && config.nextJsURL
+        ? `${config.nextJsURL}${src}`
+        : src
+    return { src: resolvedSrc, srcSet: undefined, sizes: undefined }
   }
 
   const { widths, kind } = getWidths(config, width, sizes)
