@@ -1,4 +1,9 @@
-import { resolveSourceFromImgAttributes } from './helpers'
+import { defaultLoader } from './default-loader'
+import {
+  generateImgAttrs,
+  imageConfigDefault,
+  resolveSourceFromImgAttributes,
+} from './helpers'
 
 describe('resolveSourceFromImgAttributes', () => {
   test('picks from max-width', () => {
@@ -113,5 +118,56 @@ describe('resolveSourceFromImgAttributes', () => {
           src: 'elva-fairy.jpg',
         }).uri
     ).not.toThrow()
+  })
+})
+
+describe('generateImgAttrs with unoptimized', () => {
+  const baseConfig = {
+    ...imageConfigDefault,
+    allSizes: [
+      ...imageConfigDefault.deviceSizes,
+      ...imageConfigDefault.imageSizes,
+    ],
+  }
+  const config = { ...baseConfig, nextJsURL: 'https://example.com' } as const
+
+  test('prefixes a root-relative src with nextJsURL', () => {
+    expect(
+      generateImgAttrs({
+        config,
+        src: '/assets/logo.png',
+        unoptimized: true,
+        loader: defaultLoader,
+        width: 100,
+      })
+    ).toEqual({
+      src: 'https://example.com/assets/logo.png',
+      srcSet: undefined,
+      sizes: undefined,
+    })
+  })
+
+  test('keeps an absolute src as-is', () => {
+    expect(
+      generateImgAttrs({
+        config,
+        src: 'https://cdn.example.com/logo.png',
+        unoptimized: true,
+        loader: defaultLoader,
+        width: 100,
+      }).src
+    ).toBe('https://cdn.example.com/logo.png')
+  })
+
+  test('keeps a root-relative src as-is without nextJsURL', () => {
+    expect(
+      generateImgAttrs({
+        config: baseConfig,
+        src: '/assets/logo.png',
+        unoptimized: true,
+        loader: defaultLoader,
+        width: 100,
+      }).src
+    ).toBe('/assets/logo.png')
   })
 })

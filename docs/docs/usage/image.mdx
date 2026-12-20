@@ -197,7 +197,7 @@ To recap – `loader` is a convenient pure function to construct optimized URLs 
 
 ### Circumventing loader
 
-If you don't want to use a `loader`, you can pass `unoptimized` to your image. It will use the `src` prop as-is.
+If you don't want to use a `loader`, you can pass `unoptimized` to your image. It will use the `src` prop as-is, except that a root-relative path such as `/image.png` is prefixed with the `nextJsURL` you pass to `SolitoImageProvider`, so it loads from your Next.js app's `public` folder on native.
 
 ```tsx
 <SolitoImage
